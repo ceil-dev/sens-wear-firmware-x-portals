@@ -659,6 +659,7 @@ union persistence_row {
     const char *key, *description;
     uint8_t type;
     bool writable;
+    const char *unit;                             // NULL: none. What kind of text it holds, such as "color"
     const char *value;                            // a C string
     char *at;                                     // `size` chars of the program's, which hold a C string
     size_t size;

@@ -32,7 +32,8 @@ static atomic_t battery_voltage_mv;
 
 // ───────────────────────────────── the properties ─────────────────────────────
 // An object that needs a driver or the shield is a row of the env between #if and #endif, in the
-// array of rows below: it is there only when that is built.
+// array of rows below: it is there only when that is built. A board's own properties are one
+// object, portals_lbs_board, the last row, which the board's own file defines.
 
 static const char* read_firmware(void) {
 	return APP_VERSION_EXTENDED_STRING;
@@ -160,6 +161,7 @@ static const persistence_row* const senswear_rows[] = {
 					   .description = "the light on the main board",
 					   PERSISTENCE_ROWS(
 						   PERSISTENCE_STRING(.key = "color",
+											  .unit = "color",
 											  .description = "its color as #rrggbb; #000000 is off",
 											  .writable = true,
 											  .get = read_led_color,
@@ -215,6 +217,9 @@ static const persistence_row* const senswear_rows[] = {
 				PERSISTENCE_BOOLEAN(.key = "active",
 									.description = "whether it vibrates now",
 									.get = device_manager_haptic_is_active))),
+#endif
+#if defined(CONFIG_SENSWEAR_PORTALS_BOARD)
+	&portals_lbs_board,
 #endif
 };
 

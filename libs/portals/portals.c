@@ -890,8 +890,8 @@ static void answer(const persistence_row *at, portal_writer *w) {
 static void node(const persistence_row *at, const char *key, bool travels, portal_writer *w) {
   uint8_t type = at->any.type;
   bool function = type == PERSISTENCE_TYPE_FUNCTION && !travels, writable = !travels && settable(at);
-  const char *const said[][2] = { { "key", key }, { "type", types[type] }, { "description", at->any.description },
-                                  { "unit", type == PERSISTENCE_TYPE_NUMBER ? at->number.unit : NULL } };
+  const char *unit = type == PERSISTENCE_TYPE_NUMBER ? at->number.unit : type == PERSISTENCE_TYPE_STRING ? at->string.unit : NULL;
+  const char *const said[][2] = { { "key", key }, { "type", types[type] }, { "description", at->any.description }, { "unit", unit } };
   const persistence_row *const inout[] = { function ? at->function.input : NULL, function ? at->function.output : NULL };
   uint32_t meta = (uint32_t)((said[2][1] != NULL) + (said[3][1] != NULL) + writable + (inout[0] != NULL) + (inout[1] != NULL));
   portal_write(w, PORTAL_MAP, (uint32_t)(key != NULL) + 1 + (meta > 0) + (type == PERSISTENCE_TYPE_OBJECT));

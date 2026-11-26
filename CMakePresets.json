@@ -111,6 +111,29 @@
             }
         },
         {
+            "name": "senswear_nrf54l15_cpuapp_xiao",
+            "displayName": "SensWear nRF54L15 (cpuapp), base, on a XIAO nRF54L15 stand-in",
+            "description": "No SensWear hardware: the base firmware with the stand-in overlay for a Seeed XIAO nRF54L15. See boards/stand_ins/xiao_nrf54l15/README.md.",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/app/xiao",
+            "environment": {
+                "PATH": "$penv{NCS_TOOLCHAIN_ROOT}/bin${pathListSep}$penv{PATH}",
+                "ZEPHYR_BASE": "$penv{ZEPHYR_BASE}",
+                "ZEPHYR_SDK_INSTALL_DIR": "$penv{NCS_TOOLCHAIN_ROOT}/opt/zephyr-sdk",
+                "ZEPHYR_TOOLCHAIN_VARIANT": "zephyr",
+                "NINJA_STATUS": "[%f/%t] ",
+                "CLICOLOR_FORCE": "1"
+            },
+            "cacheVariables": {
+                "BOARD": "SensWear/nrf54l15/cpuapp",
+                "BOARD_ROOT": "${sourceDir}",
+                "EXTRA_DTC_OVERLAY_FILE": "${sourceDir}/boards/stand_ins/xiao_nrf54l15/xiao_nrf54l15.overlay",
+                "EXTRA_CONF_FILE": "${sourceDir}/boards/stand_ins/xiao_nrf54l15/xiao_nrf54l15.conf",
+                "CONFIG_SHELL": "n",
+                "CONFIG_I2C_SHELL": "n"
+            }
+        },
+        {
             "name": "test_bq25180",
             "displayName": "Test: BQ25180 charger",
             "generator": "Ninja",
@@ -480,6 +503,10 @@
         {
             "name": "senswear_nrf54l15_cpuapp_touch",
             "configurePreset": "senswear_nrf54l15_cpuapp_touch"
+        },
+        {
+            "name": "senswear_nrf54l15_cpuapp_xiao",
+            "configurePreset": "senswear_nrf54l15_cpuapp_xiao"
         },
         {
             "name": "test_bq25180",

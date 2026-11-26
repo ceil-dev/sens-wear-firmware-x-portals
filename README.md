@@ -99,6 +99,9 @@ combinations are provided as presets in `CMakePresets.json`. The full list of
 which CMake options must be set for each test, how they reach Kconfig, and the
 preset/`west` invocations is in [BUILD.md](BUILD.md#tests-selection-and-how-it-reaches-kconfig).
 
+Without SensWear hardware, the base firmware runs on a Seeed XIAO nRF54L15 as a
+stand-in: see [boards/stand_ins/xiao_nrf54l15](boards/stand_ins/xiao_nrf54l15/README.md).
+
 ## Flashing
 
 In VS Code, flashing and debugging run through the hybrid nRF Connect + CMake

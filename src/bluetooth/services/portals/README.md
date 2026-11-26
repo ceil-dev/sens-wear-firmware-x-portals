@@ -26,11 +26,12 @@ side has not confirmed is sent again after a second in which nothing arrived.
 | Property | Value | Access | Needs |
 | --- | --- | --- | --- |
 | `firmware` | text, as Firmware Revision String `2a26` | read | |
-| `led.color` | `#rrggbb`; `#000000` is off | read, set | `CONFIG_SENSWEAR_LP5562_DRIVER` |
+| `led.color` | `#rrggbb`, with the unit `color`; `#000000` is off | read, set | `CONFIG_SENSWEAR_LP5562_DRIVER` |
 | `battery.level`, `battery.voltage` | % and mV; 0 until the fuel gauge first reports | read | `CONFIG_SENSWEAR_BQ27427_DRIVER` |
 | `imu.streams`, `imu.period` | true or false; ms above 0 | read, set | `CONFIG_SENSWEAR_BHI360_DRIVER` |
 | `haptic.vibrate` | takes `amplitude` 0 to 255 and `duration` 1 to 65535 ms | call | the haptic shield |
 | `haptic.stop`, `haptic.active` | stops the motor; whether it vibrates now | call, read | the haptic shield |
+| `board` | a board's own properties, as one object | as the board defines them | `CONFIG_SENSWEAR_PORTALS_BOARD`, which a stand-in board selects |
 
 The device does not announce changes: an app reads a value again to see it change.
 

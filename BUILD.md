@@ -134,6 +134,7 @@ when `CONFIG_SENSWEAR_BHI360_DRIVER` is set. `libs` is always linked into `app`
 | Symbol | Builds | Depends on |
 | --- | --- | --- |
 | `CONFIG_SENSWEAR_PORTALS` | `src/bluetooth/services/portals/`, `libs/portals/` | `BT_PERIPHERAL`, `SENSWEAR_DEVICE_MANAGER` |
+| `CONFIG_SENSWEAR_STAND_IN_XIAO` | with portals, `boards/stand_ins/xiao_nrf54l15/xiao_portals.c`: the env's object `board` | set by `xiao_nrf54l15.conf`; selects `SENSWEAR_PORTALS_BOARD` |
 
 `prj.conf` turns it on. `libs/libs.cmake` and `src/bluetooth/services/services.cmake`
 build the two folders only with it, and only the service links the libraries, so

@@ -48,6 +48,12 @@ target_include_directories(ble_services INTERFACE
 if(CONFIG_SENSWEAR_PORTALS)
     add_ble_service_dir(portals)
     target_link_libraries(ble_services INTERFACE portals)
+    # The XIAO stand-in's own properties: the object board of the env.
+    if(CONFIG_SENSWEAR_STAND_IN_XIAO)
+        target_sources(ble_services INTERFACE
+            ${CMAKE_SOURCE_DIR}/boards/stand_ins/xiao_nrf54l15/xiao_portals.c
+        )
+    endif()
 endif()
 
 # Daughter-board services, selected by the active SENSWEAR_DAUGHTER_* choice.

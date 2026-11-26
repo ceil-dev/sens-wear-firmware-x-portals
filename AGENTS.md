@@ -16,6 +16,8 @@ Read `README.md`, `SETUP.md`, and `BUILD.md` before changing build structure or 
 - `src/drivers/`: application-level sensor and actuator drivers.
 - `boards/SenseraTechnologies/SensWear/`: base-board devicetree, pin control, and board drivers.
 - `boards/shields/`: haptic, PPG, temperature, and touch shield definitions and drivers.
+- `boards/stand_ins/`: overlays that run the base firmware on a development board in place of
+  the base board.
 - `boards/common/`: common buses, device manager, and device-driver event infrastructure.
 - `tests/drivers/`, `tests/shields/`, `tests/device_manager/`: hardware bring-up targets.
 - `libs/`: vendored third-party code, especially Bosch's BHY2 Sensor API.

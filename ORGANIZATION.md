@@ -88,6 +88,21 @@ library and additionally generates `device_driver_dts_ids.h` at configure time.
 Because `common_drivers` is linked into `app` alongside `board_drivers` and
 `shield_drivers`, both board and shield sources see these headers when compiled.
 
+## Stand-in boards
+
+A development board that carries the nRF54L15 can run the base firmware when no
+SensWear hardware is at hand:
+
+```text
+boards/stand_ins/
+└── xiao_nrf54l15/   # Seeed XIAO nRF54L15
+```
+
+Each stand-in owns one devicetree overlay and one Kconfig fragment, which its own
+preset applies over the base board's devicetree and `prj.conf`, and a README that
+says what the overlay changes and what the stand-in cannot exercise. A stand-in's own
+parts can be one object of the portals env, in a source of its own (`xiao_portals.c`).
+
 ## Daughter boards
 
 Optional daughter-board hardware is described as Zephyr shields under:

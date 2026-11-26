@@ -10,4 +10,13 @@
 // its error. It registers once: a later call answers 0, and a call after an error tries again.
 int portals_lbs_register_streams(void);
 
+#if defined(CONFIG_SENSWEAR_PORTALS_BOARD)
+// A board's own properties, as one object of the env. The board's own file defines it, by its
+// fields, as the makers of rows give pointers to rows without a name:
+//   const persistence_row portals_lbs_board = {
+//       .object = {.type = PERSISTENCE_TYPE_OBJECT, .key = "board", PERSISTENCE_ROWS(...)}};
+union persistence_row;
+extern const union persistence_row portals_lbs_board;
+#endif
+
 #endif

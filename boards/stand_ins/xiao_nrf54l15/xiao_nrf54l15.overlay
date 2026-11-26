@@ -1,0 +1,197 @@
+/*
+ * The SensWear base firmware on a Seeed XIAO nRF54L15 (or XIAO nRF54L15 Sense), which stands in
+ * for the base board. Applied over SensWear_nrf54l15_cpuapp.dts by the preset
+ * senswear_nrf54l15_cpuapp_xiao; see README.md beside this file.
+ *
+ * The XIAO carries the same SoC and none of the base board's devices. Every device node stays, so
+ * each driver runs as on the base board and finds its device absent. Only what the XIAO's own
+ * wiring needs is changed: its crystals, its antenna switch, its serial port, and the four signals
+ * that sat on pins the XIAO uses for those. The XIAO's own parts are added: its LED and button,
+ * the SoC's temperature sensor, and the accelerometer of a XIAO Sense, which xiao_portals.c offers
+ * over portals as the object board. The XIAO's wiring is read from Zephyr's board files for it
+ * (boards/seeed/xiao_nrf54l15).
+ */
+
+/ {
+	chosen {
+		zephyr,console = &uart20;
+		zephyr,shell-uart = &uart20;
+	};
+
+	/*
+	 * The XIAO's LED on P2.00, a pin the base board leaves unused.
+	 */
+	leds {
+		compatible = "gpio-leds";
+
+		board_led: board_led {
+			gpios = <&gpio2 0 GPIO_ACTIVE_LOW>; /* P2.00 */
+			label = "Board LED";
+		};
+	};
+
+	aliases {
+		board-led = &board_led;
+	};
+
+	/*
+	 * The XIAO's button on P0.00, which MPU_IRQ# shares (below). It is only read: no interrupt is
+	 * set on it for the button.
+	 */
+	zephyr,user {
+		button-gpios = <&gpio0 0 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* P0.00 */
+	};
+};
+
+/*
+ * The XIAO's crystals have no load capacitors on the board: the SoC's internal ones are used.
+ */
+&lfxo {
+	load-capacitors = "internal";
+	load-capacitance-femtofarad = <16000>;
+};
+
+&hfxo {
+	load-capacitors = "internal";
+	load-capacitance-femtofarad = <16000>;
+};
+
+/*
+ * Console and log on the XIAO's USB serial port, which is wired to P1.09 (TX) and P1.08 (RX).
+ * P0.03 and P0.04 go to I2C30: on the XIAO they are the on-board IMU's I2C lines.
+ */
+&uart30 {
+	status = "disabled";
+};
+
+&uart20 {
+	status = "okay";
+	current-speed = <115200>;
+	pinctrl-0 = <&uart20_default>;
+	pinctrl-1 = <&uart20_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&pinctrl {
+	uart20_default: uart20_default {
+		group1 {
+			psels = <NRF_PSEL(UART_TX, 1, 9)>; /* P1.09 */
+		};
+		group2 {
+			psels = <NRF_PSEL(UART_RX, 1, 8)>; /* P1.08 */
+			bias-pull-up;
+		};
+	};
+
+	uart20_sleep: uart20_sleep {
+		group1 {
+			psels = <NRF_PSEL(UART_TX, 1, 9)>,
+				<NRF_PSEL(UART_RX, 1, 8)>;
+			low-power-enable;
+		};
+	};
+
+	i2c30_default: i2c30_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 4)>, /* P0.04 */
+				<NRF_PSEL(TWIM_SCL, 0, 3)>; /* P0.03 */
+		};
+	};
+
+	i2c30_sleep: i2c30_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 4)>,
+				<NRF_PSEL(TWIM_SCL, 0, 3)>;
+			low-power-enable;
+		};
+	};
+};
+
+/*
+ * PWR_KILL leaves P1.08 for P2.08 (pad D6), released high as on the base board.
+ */
+/delete-node/ &bq25180_pwr_kill_hog;
+
+&bq25180 {
+	kill-gpios = <&gpio2 8 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>; /* P2.08 PWR_KILL */
+};
+
+&gpio2 {
+	xiao_pwr_kill_hog: xiao_pwr_kill_hog {
+		gpio-hog;
+		gpios = <8 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		output-high;
+		line-name = "PWR_KILL";
+	};
+
+	/*
+	 * The XIAO's antenna switch: P2.03 powers it and P2.05 selects the antenna. Both are held
+	 * as Zephyr's board files for the XIAO hold them.
+	 */
+	xiao_rfsw_pwr_hog: xiao_rfsw_pwr_hog {
+		gpio-hog;
+		gpios = <3 GPIO_ACTIVE_HIGH>;
+		output-high;
+		line-name = "RFSW_PWR";
+	};
+
+	xiao_rfsw_ctl_hog: xiao_rfsw_ctl_hog {
+		gpio-hog;
+		gpios = <5 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "RFSW_CTL";
+	};
+};
+
+/*
+ * The two chip selects leave the antenna switch's pins for pads D14 and D13. MPU_IRQ# leaves
+ * P1.09 for P0.00, the XIAO's button, pulled up: it reads as not asserted unless the button is
+ * pressed.
+ */
+&m95p {
+	cs-gpios = <&gpio2 9 GPIO_ACTIVE_LOW>; /* P2.09 M95P_CS# */
+};
+
+&bhi360 {
+	cs-gpios = <&gpio2 10 GPIO_ACTIVE_LOW>; /* P2.10 BHI360_CS# */
+	int-gpios = <&gpio0 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>; /* P0.00 MPU_IRQ# */
+};
+
+/*
+ * The SoC's own temperature sensor. With Bluetooth, nRF Connect's driver for it reads it through
+ * MPSL.
+ */
+&temp {
+	status = "okay";
+};
+
+/*
+ * The XIAO Sense's accelerometer, an LSM6DS3TR-C on I2C30 (SDA P0.04, SCL P0.03), which UART30
+ * leaves free. It is started when it is first read (zephyr,deferred-init), not at boot, and its
+ * interrupt line is not used.
+ */
+&i2c30 {
+	status = "okay";
+	pinctrl-0 = <&i2c30_default>;
+	pinctrl-1 = <&i2c30_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	lsm6ds3tr_c: lsm6ds3tr-c@6a {
+		compatible = "st,lsm6dsl";
+		reg = <0x6a>;
+		zephyr,deferred-init;
+		status = "okay";
+	};
+};
+
+/*
+ * P0.01 powers the accelerometer: held high from boot.
+ */
+&gpio0 {
+	xiao_imu_pwr_hog: xiao_imu_pwr_hog {
+		gpio-hog;
+		gpios = <1 GPIO_ACTIVE_HIGH>;
+		output-high;
+		line-name = "IMU_PWR";
+	};
+};

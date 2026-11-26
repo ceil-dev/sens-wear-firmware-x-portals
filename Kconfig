@@ -249,6 +249,21 @@ config SENSWEAR_PORTALS
 	  libraries it uses (libs/portals). An app that speaks portals reads the
 	  device's properties through it and sets some of them.
 
+config SENSWEAR_PORTALS_BOARD
+	bool
+	depends on SENSWEAR_PORTALS
+	help
+	  Set by a board that adds an object of its own properties to the env:
+	  it defines portals_lbs_board (portals_lbs.h).
+
+config SENSWEAR_STAND_IN_XIAO
+	bool "Stand-in board: Seeed XIAO nRF54L15 Sense"
+	select SENSWEAR_PORTALS_BOARD if SENSWEAR_PORTALS
+	help
+	  The base firmware runs on a Seeed XIAO nRF54L15 Sense in place of the
+	  base board (boards/stand_ins/xiao_nrf54l15). With portals, the XIAO's
+	  own properties are one object of the env, board (xiao_portals.c).
+
 # Driver bring-up tests (tests/drivers). All off by default. Enabling exactly
 # one replaces the application main() with the selected test main(); see
 # tests/drivers/tests.cmake. These are Kconfig symbols (not CMake options) so
